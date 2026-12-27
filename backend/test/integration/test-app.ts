@@ -1,6 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Client } from 'pg';
+import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../../src/app.module';
 import { AppConfig } from '../../src/config/app-config';
@@ -48,4 +49,17 @@ export async function createTestApp(): Promise<INestApplication> {
   setupApp(app);
   await app.init();
   return app;
+}
+
+export const citizen = {
+  fullName: 'Ahmad Ali',
+  email: 'ahmad@test.ps',
+  phone: '0591234567',
+  password: 'Citizen123',
+};
+
+export function registerCitizen(app: INestApplication, email = citizen.email) {
+  return request(app.getHttpServer())
+    .post('/api/auth/register')
+    .send({ ...citizen, email });
 }
