@@ -23,6 +23,7 @@ const LINKS = {
     ["my-cases.html", "My Cases"],
   ],
   EMPLOYEE: [
+    ["employee.html", "All Cases"],
   ],
 };
 

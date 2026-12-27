@@ -103,6 +103,21 @@ export class CasesFacade {
     });
   }
 
+  async getAllCases() {
+    const cases = await this.dataSource.manager.find(CaseRequest, {
+      relations: { citizen: true },
+      order: { id: 'DESC' },
+    });
+    return cases.map((item) => ({
+      id: item.id,
+      referenceNo: item.referenceNo,
+      type: item.type,
+      citizenName: item.citizen.fullName,
+      status: item.status,
+      createdAt: item.createdAt,
+    }));
+  }
+
   // Saves the case and its first history record together, or saves nothing.
   private createCase(citizenId: number, data: Partial<CaseRequest>) {
     return this.dataSource.transaction(async (manager) => {
