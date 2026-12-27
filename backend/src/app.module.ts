@@ -3,9 +3,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module';
 import { dataSourceOptions } from './database/data-source';
 import { HealthController } from './health.controller';
+import { ServicesModule } from './services/services.module';
 
 @Module({
-  imports: [TypeOrmModule.forRoot(dataSourceOptions), AuthModule],
+  imports: [
+    TypeOrmModule.forRoot(dataSourceOptions),
+    AuthModule,
+    ServicesModule,
+  ],
   controllers: [HealthController],
 })
 export class AppModule {}
