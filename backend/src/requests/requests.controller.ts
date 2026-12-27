@@ -4,6 +4,7 @@ import { CurrentUser, LoggedInUser } from '../auth/current-user.decorator';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '../users/user.entity';
 import { CasesFacade } from './cases.facade';
+import { CreateReportDto } from './dto/create-report.dto';
 import { CreateRequestDto } from './dto/create-request.dto';
 
 @Controller()
@@ -18,5 +19,14 @@ export class RequestsController {
     @Body() data: CreateRequestDto,
   ) {
     return this.cases.submitRequest(user.id, data);
+  }
+
+  @Post('reports')
+  @Roles(Role.CITIZEN)
+  submitReport(
+    @CurrentUser() user: LoggedInUser,
+    @Body() data: CreateReportDto,
+  ) {
+    return this.cases.submitReport(user.id, data);
   }
 }

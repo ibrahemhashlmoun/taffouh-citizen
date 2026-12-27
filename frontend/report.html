@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Report a Problem - Taffouh Citizen</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header id="header"></header>
+    <main class="narrow">
+      <h1>Report a Problem</h1>
+      <p class="intro">Tell the municipality about a problem in your area.</p>
+      <form id="report-form" class="card">
+        <label for="category">Problem type</label>
+        <select id="category" name="category" required>
+          <option value="">Choose the type</option>
+          <option value="ROADS_LIGHTING">Roads and lighting</option>
+          <option value="WASTE">Waste</option>
+          <option value="WATER">Water</option>
+        </select>
+
+        <label for="details">Description</label>
+        <textarea id="details" name="details" rows="4" placeholder="Describe the problem" required></textarea>
+
+        <label for="location">Location</label>
+        <input id="location" name="location" maxlength="255" placeholder="Street name or nearby place" required />
+
+        <button type="submit">Submit Report</button>
+      </form>
+    </main>
+    <script src="js/common.js"></script>
+    <script src="js/report.js"></script>
+  </body>
+</html>
