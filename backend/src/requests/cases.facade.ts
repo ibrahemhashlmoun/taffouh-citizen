@@ -1,6 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { LoggedInUser } from '../auth/current-user.decorator';
 import { ServicesService } from '../services/services.service';
+import { Role } from '../users/user.entity';
 import { CreateReportDto } from './dto/create-report.dto';
 import { CreateRequestDto } from './dto/create-request.dto';
 import { ReferenceNumberService } from './reference-number.service';
@@ -37,6 +43,53 @@ export class CasesFacade {
     });
   }
 
+  async getMyCases(citizenId: number) {
+    const cases = await this.dataSource.manager.find(CaseRequest, {
+      where: { citizenId },
+      order: { id: 'DESC' },
+    });
+    return cases.map((item) => ({
+      id: item.id,
+      referenceNo: item.referenceNo,
+      type: item.type,
+      status: item.status,
+      createdAt: item.createdAt,
+    }));
+  }
+
+  async getCase(user: LoggedInUser, id: number) {
+    const item = await this.dataSource.manager.findOne(CaseRequest, {
+      where: { id },
+      relations: { citizen: true, service: true, history: { changedBy: true } },
+      order: { history: { id: 'ASC' } },
+    });
+    if (!item) {
+      throw new NotFoundException('Case not found');
+    }
+    this.checkOwner(user, item);
+
+    return {
+      id: item.id,
+      referenceNo: item.referenceNo,
+      type: item.type,
+      serviceName: item.service?.name ?? null,
+      reportCategory: item.reportCategory,
+      citizenName: item.citizen.fullName,
+      citizenPhone: item.citizen.phone,
+      details: item.details,
+      location: item.location,
+      status: item.status,
+      createdAt: item.createdAt,
+      history: item.history.map((record) => ({
+        oldStatus: record.oldStatus,
+        newStatus: record.newStatus,
+        note: record.note,
+        changedBy: record.changedBy.fullName,
+        changedAt: record.changedAt,
+      })),
+    };
+  }
+
   // Saves the case and its first history record together, or saves nothing.
   private createCase(citizenId: number, data: Partial<CaseRequest>) {
     return this.dataSource.transaction(async (manager) => {
@@ -58,5 +111,12 @@ export class CasesFacade {
         status: item.status,
       };
     });
+  }
+
+  // BR-09: a citizen can see only his or her own cases.
+  private checkOwner(user: LoggedInUser, item: CaseRequest) {
+    if (user.role === Role.CITIZEN && item.citizenId !== user.id) {
+      throw new ForbiddenException('This case belongs to another citizen');
+    }
   }
 }

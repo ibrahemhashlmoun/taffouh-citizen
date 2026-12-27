@@ -19,5 +19,6 @@ onSubmit(form, async ({ details }) => {
   form.innerHTML = `
     <h2>Your request is saved</h2>
     <p>Reference number: <strong>${saved.referenceNo}</strong></p>
+    <a class="button" href="my-cases.html">Go to My Cases</a>
   `;
 });

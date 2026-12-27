@@ -1,4 +1,12 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard';
 import { CurrentUser, LoggedInUser } from '../auth/current-user.decorator';
 import { Roles } from '../auth/roles.decorator';
@@ -28,5 +36,19 @@ export class RequestsController {
     @Body() data: CreateReportDto,
   ) {
     return this.cases.submitReport(user.id, data);
+  }
+
+  @Get('requests/my')
+  @Roles(Role.CITIZEN)
+  getMyCases(@CurrentUser() user: LoggedInUser) {
+    return this.cases.getMyCases(user.id);
+  }
+
+  @Get('requests/:id')
+  getCase(
+    @CurrentUser() user: LoggedInUser,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.cases.getCase(user, id);
   }
 }
