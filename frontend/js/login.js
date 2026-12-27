@@ -1,5 +1,6 @@
 const HOME_PAGES = {
   CITIZEN: "services.html",
+  EMPLOYEE: "employee.html",
 };
 
 function openHomePage() {
