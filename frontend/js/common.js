@@ -18,6 +18,7 @@ const LINKS = {
     ["register.html", "Register"],
   ],
   CITIZEN: [
+    ["services.html", "Services"],
   ],
   EMPLOYEE: [
   ],

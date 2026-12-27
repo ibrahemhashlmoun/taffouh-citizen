@@ -1,4 +1,5 @@
 const HOME_PAGES = {
+  CITIZEN: "services.html",
 };
 
 function openHomePage() {
