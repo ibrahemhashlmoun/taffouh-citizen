@@ -29,6 +29,8 @@ HTML, CSS, JavaScript, NestJS, TypeORM, PostgreSQL, Docker
 To log in as an employee, use `EMPLOYEE_EMAIL` and `EMPLOYEE_PASSWORD` from the `.env` file.
 To log in as a citizen, create an account from the Register page.
 
+API documentation (Swagger): http://localhost:8080/api/docs
+
 To stop the project: `docker compose down`
 
 ## Run the tests
