@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Register - Taffouh Citizen</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header id="header"></header>
+    <main class="narrow">
+      <h1>Create an account</h1>
+      <p class="intro">You need an account to send requests and follow them.</p>
+      <form id="register-form" class="card">
+        <label for="fullName">Full name</label>
+        <input id="fullName" name="fullName" maxlength="100" autocomplete="name" required />
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" maxlength="150" autocomplete="email" required />
+
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" placeholder="0591234567" autocomplete="tel" required />
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required />
+        <small>At least 8 characters</small>
+
+        <button type="submit" class="wide">Register</button>
+        <p class="form-link">Have an account? <a href="index.html">Log in</a></p>
+      </form>
+    </main>
+    <script src="js/common.js"></script>
+    <script src="js/register.js"></script>
+  </body>
+</html>
