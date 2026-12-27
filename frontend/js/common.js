@@ -24,6 +24,7 @@ const LINKS = {
   ],
   EMPLOYEE: [
     ["employee.html", "All Cases"],
+    ["manage-services.html", "Manage Services"],
   ],
 };
 
