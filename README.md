@@ -26,6 +26,9 @@ HTML, CSS, JavaScript, NestJS, TypeORM, PostgreSQL, Docker
 
 4. Open http://localhost:8080
 
+To log in as an employee, use `EMPLOYEE_EMAIL` and `EMPLOYEE_PASSWORD` from the `.env` file.
+To log in as a citizen, create an account from the Register page.
+
 To stop the project: `docker compose down`
 
 ## Run the tests

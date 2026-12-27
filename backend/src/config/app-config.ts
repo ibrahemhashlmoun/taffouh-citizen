@@ -11,6 +11,7 @@ export class AppConfig {
   readonly dbUser: string;
   readonly dbPassword: string;
   readonly dbName: string;
+  readonly jwtSecret: string;
   readonly employeeEmail: string;
   readonly employeePassword: string;
 
@@ -24,6 +25,7 @@ export class AppConfig {
     this.dbUser = this.required('DB_USER');
     this.dbPassword = this.required('DB_PASSWORD');
     this.dbName = this.required('DB_NAME');
+    this.jwtSecret = this.required('JWT_SECRET');
     this.employeeEmail = this.required('EMPLOYEE_EMAIL');
     this.employeePassword = this.required('EMPLOYEE_PASSWORD');
   }

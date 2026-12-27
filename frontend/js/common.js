@@ -14,7 +14,7 @@ const TEXT = {
 
 const LINKS = {
   GUEST: [
-    ["index.html", "Home"],
+    ["index.html", "Log In"],
     ["register.html", "Register"],
   ],
   CITIZEN: [

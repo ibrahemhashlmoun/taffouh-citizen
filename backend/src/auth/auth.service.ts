@@ -1,14 +1,21 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
-import { hash } from 'bcryptjs';
+import { compare, hash } from 'bcryptjs';
 import { Repository } from 'typeorm';
 import { Role, User } from '../users/user.entity';
+import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 
 @Injectable()
 export class AuthService {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly jwt: JwtService,
   ) {}
 
   async register(data: RegisterDto) {
@@ -27,5 +34,18 @@ export class AuthService {
     });
 
     return { id: user.id, fullName: user.fullName, role: user.role };
+  }
+
+  async login(data: LoginDto) {
+    const user = await this.users.findOneBy({
+      email: data.email.toLowerCase(),
+    });
+
+    if (!user || !(await compare(data.password, user.passwordHash))) {
+      throw new UnauthorizedException('Email or password is wrong');
+    }
+
+    const token = await this.jwt.signAsync({ id: user.id, role: user.role });
+    return { token, role: user.role };
   }
 }

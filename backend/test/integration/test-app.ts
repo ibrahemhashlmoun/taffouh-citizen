@@ -63,3 +63,27 @@ export function registerCitizen(app: INestApplication, email = citizen.email) {
     .post('/api/auth/register')
     .send({ ...citizen, email });
 }
+
+// Logs in and returns the header that protected endpoints need.
+export async function loginAs(
+  app: INestApplication,
+  email: string,
+  password: string,
+) {
+  const response = await request(app.getHttpServer())
+    .post('/api/auth/login')
+    .send({ email, password });
+  return { Authorization: `Bearer ${response.body.token}` };
+}
+
+export async function loginAsCitizen(
+  app: INestApplication,
+  email = citizen.email,
+) {
+  await registerCitizen(app, email);
+  return loginAs(app, email, citizen.password);
+}
+
+export function loginAsEmployee(app: INestApplication) {
+  return loginAs(app, 'employee@test.ps', 'Employee123');
+}
