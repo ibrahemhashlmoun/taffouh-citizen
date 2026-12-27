@@ -1,0 +1,40 @@
+# Creates the database, the backend, and the frontend on Render.
+databases:
+  - name: taffouh-db
+    plan: free
+
+services:
+  - type: web
+    name: taffouh-backend
+    runtime: docker
+    plan: free
+    rootDir: backend
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off" # GitHub Actions starts the deployment
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: taffouh-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: taffouh-db, property: port }
+      - key: DB_USER
+        fromDatabase: { name: taffouh-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: taffouh-db, property: password }
+      - key: DB_NAME
+        fromDatabase: { name: taffouh-db, property: database }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: EMPLOYEE_EMAIL
+        sync: false # Render asks for this value
+      - key: EMPLOYEE_PASSWORD
+        sync: false
+
+  - type: web
+    name: taffouh-frontend
+    runtime: docker
+    plan: free
+    rootDir: frontend
+    autoDeployTrigger: "off"
+    envVars:
+      - key: BACKEND_URL
+        sync: false # The backend URL without / at the end
