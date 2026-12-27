@@ -8,9 +8,27 @@ function loadCases() {
 
 async function openCase(id) {
   markSelected(id);
+  let canCancel = false;
   await load(details, async () => {
     const item = await api("GET", `/requests/${id}`);
-    return `<div class="card">${caseDetails(item)}</div>`;
+    canCancel = item.status === "SUBMITTED";
+    const button = canCancel ? '<button id="cancel" class="danger">Cancel this case</button>' : "";
+    return `<div class="card">${caseDetails(item)}${button}</div>`;
+  });
+  if (canCancel) {
+    element("cancel").onclick = () => cancelCase(id);
+  }
+}
+
+function cancelCase(id) {
+  if (!confirm("Cancel this case? It will be deleted.")) {
+    return;
+  }
+  runWithButton(element("cancel"), async () => {
+    await api("DELETE", `/requests/${id}`);
+    showMessage("The case is cancelled.");
+    details.innerHTML = "";
+    await loadCases();
   });
 }
 
