@@ -76,4 +76,26 @@ describe('Employee cases', () => {
       .set(citizen);
     expect(response.status).toBe(409);
   });
+
+  const addNote = (user: Headers, note: string) =>
+    request(app.getHttpServer())
+      .post(`/api/employee/requests/${caseId}/notes`)
+      .set(user)
+      .send({ note });
+
+  it('TC-09: saves a note without changing the status', async () => {
+    const response = await addNote(employee, 'We called the citizen');
+    expect(response.status).toBe(201);
+
+    const { body } = await request(app.getHttpServer())
+      .get(`/api/requests/${caseId}`)
+      .set(citizen);
+    expect(body.status).toBe('UNDER_REVIEW');
+    expect(body.history[2].note).toBe('We called the citizen');
+  });
+
+  it('TC-09: refuses an empty note and a citizen', async () => {
+    expect((await addNote(employee, '  ')).status).toBe(400);
+    expect((await addNote(citizen, 'Hello')).status).toBe(403);
+  });
 });

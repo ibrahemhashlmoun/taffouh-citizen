@@ -22,6 +22,7 @@ function actionsForm(item) {
     <form id="actions-form" class="section">
       <label for="note">Note</label>
       <textarea id="note" name="note" rows="3" placeholder="Write a note"></textarea>
+      <button type="submit" class="secondary">Save Note</button>
       ${buttons.length > 0 ? `<label>Change status to</label><div class="actions">${buttons.join("")}</div>` : ""}
     </form>`;
 }
@@ -41,13 +42,19 @@ async function openCase(id) {
   form.querySelectorAll("[data-status]").forEach((button) => {
     button.onclick = () => runWithButton(button, () => changeStatus(id, button.dataset.status));
   });
-  form.onsubmit = (event) => event.preventDefault();
+  onSubmit(form, ({ note }) => saveNote(id, note));
 }
 
 async function changeStatus(id, status) {
   await api("PATCH", `/employee/requests/${id}/status`, { status, note: element("note").value });
   showMessage(`The status is now ${TEXT[status]}.`);
   await loadCases();
+  await openCase(id);
+}
+
+async function saveNote(id, note) {
+  await api("POST", `/employee/requests/${id}/notes`, { note });
+  showMessage("The note is saved.");
   await openCase(id);
 }
 
