@@ -7,10 +7,12 @@ type Headers = { Authorization: string };
 describe('Citizen cases', () => {
   let app: INestApplication;
   let citizen: Headers;
+  let otherCitizen: Headers;
 
   beforeAll(async () => {
     app = await createTestApp();
     citizen = await loginAsCitizen(app);
+    otherCitizen = await loginAsCitizen(app, 'sara@test.ps');
   });
   afterAll(() => app.close());
 
@@ -69,5 +71,31 @@ describe('Citizen cases', () => {
       .set(citizen)
       .send({ category: 'WASTE', details: 'Garbage in the street' });
     expect(response.status).toBe(400);
+  });
+
+  it('TC-06: shows the status and history of my case', async () => {
+    const { body } = await submitRequest();
+    const response = await request(app.getHttpServer())
+      .get(`/api/requests/${body.id}`)
+      .set(citizen);
+    expect(response.status).toBe(200);
+    expect(response.body.serviceName).toBe('Water Subscription');
+    expect(response.body.history).toHaveLength(1);
+    expect(response.body.history[0].newStatus).toBe('SUBMITTED');
+  });
+
+  it('TC-06: a citizen cannot see the cases of another citizen', async () => {
+    const { body } = await submitRequest();
+    const server = app.getHttpServer();
+
+    const list = await request(server)
+      .get('/api/requests/my')
+      .set(otherCitizen);
+    expect(list.body).toEqual([]);
+
+    const details = await request(server)
+      .get(`/api/requests/${body.id}`)
+      .set(otherCitizen);
+    expect(details.status).toBe(403);
   });
 });

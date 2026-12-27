@@ -20,6 +20,7 @@ const LINKS = {
   CITIZEN: [
     ["services.html", "Services"],
     ["report.html", "Report a Problem"],
+    ["my-cases.html", "My Cases"],
   ],
   EMPLOYEE: [
   ],
