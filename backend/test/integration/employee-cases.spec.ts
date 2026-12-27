@@ -42,4 +42,38 @@ describe('Employee cases', () => {
       .set(citizen);
     expect(response.status).toBe(403);
   });
+
+  const changeStatus = (user: Headers, status: string) =>
+    request(app.getHttpServer())
+      .patch(`/api/employee/requests/${caseId}/status`)
+      .set(user)
+      .send({ status });
+
+  it('TC-08: refuses a change that is not allowed', async () => {
+    expect((await changeStatus(employee, 'COMPLETED')).status).toBe(409);
+    expect((await changeStatus(employee, 'WRONG')).status).toBe(400);
+    expect((await changeStatus(citizen, 'UNDER_REVIEW')).status).toBe(403);
+  });
+
+  it('TC-08: changes the status and saves it in the history', async () => {
+    const response = await changeStatus(employee, 'UNDER_REVIEW');
+    expect(response.status).toBe(200);
+
+    const { body } = await request(app.getHttpServer())
+      .get(`/api/requests/${caseId}`)
+      .set(citizen);
+    expect(body.status).toBe('UNDER_REVIEW');
+    expect(body.history[1]).toMatchObject({
+      oldStatus: 'SUBMITTED',
+      newStatus: 'UNDER_REVIEW',
+      changedBy: 'Municipality Employee',
+    });
+  });
+
+  it('TC-10: a case cannot be cancelled after the review starts', async () => {
+    const response = await request(app.getHttpServer())
+      .delete(`/api/requests/${caseId}`)
+      .set(citizen);
+    expect(response.status).toBe(409);
+  });
 });

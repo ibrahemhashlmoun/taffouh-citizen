@@ -13,6 +13,7 @@ import { CreateRequestDto } from './dto/create-request.dto';
 import { ReferenceNumberService } from './reference-number.service';
 import { CaseRequest, CaseStatus, CaseType } from './request.entity';
 import { StatusHistoryService } from './status-history.service';
+import { canChangeStatus } from './status-rules';
 
 // Facade pattern: the controllers call one simple method for each operation.
 // The facade hides the steps: check the service, create the reference number,
@@ -116,6 +117,30 @@ export class CasesFacade {
       status: item.status,
       createdAt: item.createdAt,
     }));
+  }
+
+  changeStatus(
+    employeeId: number,
+    id: number,
+    status: CaseStatus,
+    note?: string,
+  ) {
+    return this.dataSource.transaction(async (manager) => {
+      const item = await this.lockCase(manager, id);
+      if (!canChangeStatus(item.status, status)) {
+        throw new ConflictException('This status change is not allowed');
+      }
+
+      await manager.update(CaseRequest, id, { status });
+      await this.history.add(manager, {
+        requestId: id,
+        changedById: employeeId,
+        oldStatus: item.status,
+        newStatus: status,
+        note,
+      });
+      return { id, status };
+    });
   }
 
   // Saves the case and its first history record together, or saves nothing.

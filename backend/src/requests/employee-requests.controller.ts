@@ -1,8 +1,18 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard';
+import { CurrentUser, LoggedInUser } from '../auth/current-user.decorator';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '../users/user.entity';
 import { CasesFacade } from './cases.facade';
+import { ChangeStatusDto } from './dto/change-status.dto';
 
 @Controller('employee/requests')
 @UseGuards(AuthGuard)
@@ -13,5 +23,14 @@ export class EmployeeRequestsController {
   @Get()
   getAllCases() {
     return this.cases.getAllCases();
+  }
+
+  @Patch(':id/status')
+  changeStatus(
+    @CurrentUser() user: LoggedInUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() data: ChangeStatusDto,
+  ) {
+    return this.cases.changeStatus(user.id, id, data.status, data.note);
   }
 }
