@@ -28,13 +28,9 @@ services:
         condition: service_healthy
 
   frontend:
-    image: nginx:1.28-alpine
+    build: ./frontend
     environment:
-      PORT: 80
       BACKEND_URL: http://backend:3000
-    volumes:
-      - ./frontend:/usr/share/nginx/html:ro
-      - ./frontend/nginx:/etc/nginx/templates:ro
     ports:
       - "8080:80"
     depends_on:
