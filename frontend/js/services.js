@@ -19,6 +19,7 @@ load(element("services"), async () => {
             <dt>Duration</dt>
             <dd>${service.durationDays} days</dd>
           </dl>
+          <a class="button" href="request.html?service=${service.id}">Apply</a>
         </div>`,
     )
     .join("");
