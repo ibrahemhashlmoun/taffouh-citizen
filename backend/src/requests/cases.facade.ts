@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { ServicesService } from '../services/services.service';
+import { CreateReportDto } from './dto/create-report.dto';
 import { CreateRequestDto } from './dto/create-request.dto';
 import { ReferenceNumberService } from './reference-number.service';
 import { CaseRequest, CaseStatus, CaseType } from './request.entity';
@@ -24,6 +25,15 @@ export class CasesFacade {
       type: CaseType.SERVICE,
       serviceId: data.serviceId,
       details: data.details,
+    });
+  }
+
+  submitReport(citizenId: number, data: CreateReportDto) {
+    return this.createCase(citizenId, {
+      type: CaseType.REPORT,
+      reportCategory: data.category,
+      details: data.details,
+      location: data.location,
     });
   }
 

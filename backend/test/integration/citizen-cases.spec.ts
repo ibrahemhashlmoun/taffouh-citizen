@@ -49,4 +49,25 @@ describe('Citizen cases', () => {
       .send({ serviceId: 999, details: 'New house' });
     expect(wrong.status).toBe(404);
   });
+
+  it('TC-05: saves a report with a reference number', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/reports')
+      .set(citizen)
+      .send({
+        category: 'WASTE',
+        details: 'Garbage in the street',
+        location: 'Main street',
+      });
+    expect(response.status).toBe(201);
+    expect(response.body.referenceNo).toMatch(/^REP-/);
+  });
+
+  it('TC-05: refuses a report without a location', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/reports')
+      .set(citizen)
+      .send({ category: 'WASTE', details: 'Garbage in the street' });
+    expect(response.status).toBe(400);
+  });
 });
