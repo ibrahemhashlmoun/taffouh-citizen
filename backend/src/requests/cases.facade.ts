@@ -143,6 +143,20 @@ export class CasesFacade {
     });
   }
 
+  addNote(employeeId: number, id: number, note: string) {
+    return this.dataSource.transaction(async (manager) => {
+      const item = await this.lockCase(manager, id);
+      await this.history.add(manager, {
+        requestId: id,
+        changedById: employeeId,
+        oldStatus: item.status,
+        newStatus: item.status,
+        note,
+      });
+      return { requestId: id, note };
+    });
+  }
+
   // Saves the case and its first history record together, or saves nothing.
   private createCase(citizenId: number, data: Partial<CaseRequest>) {
     return this.dataSource.transaction(async (manager) => {
