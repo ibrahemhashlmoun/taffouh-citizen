@@ -1,9 +1,10 @@
 import {
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import { LoggedInUser } from '../auth/current-user.decorator';
 import { ServicesService } from '../services/services.service';
 import { Role } from '../users/user.entity';
@@ -90,6 +91,18 @@ export class CasesFacade {
     };
   }
 
+  // BR-12: a citizen can cancel a case only while it is Submitted.
+  cancelCase(user: LoggedInUser, id: number) {
+    return this.dataSource.transaction(async (manager) => {
+      const item = await this.lockCase(manager, id);
+      this.checkOwner(user, item);
+      if (item.status !== CaseStatus.SUBMITTED) {
+        throw new ConflictException('Only a Submitted case can be cancelled');
+      }
+      await manager.delete(CaseRequest, id);
+    });
+  }
+
   // Saves the case and its first history record together, or saves nothing.
   private createCase(citizenId: number, data: Partial<CaseRequest>) {
     return this.dataSource.transaction(async (manager) => {
@@ -111,6 +124,18 @@ export class CasesFacade {
         status: item.status,
       };
     });
+  }
+
+  // Reads the case and locks it, so two users cannot change it at the same time.
+  private async lockCase(manager: EntityManager, id: number) {
+    const item = await manager.findOne(CaseRequest, {
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!item) {
+      throw new NotFoundException('Case not found');
+    }
+    return item;
   }
 
   // BR-09: a citizen can see only his or her own cases.

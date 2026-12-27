@@ -1,7 +1,9 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
   Param,
   ParseIntPipe,
   Post,
@@ -50,5 +52,15 @@ export class RequestsController {
     @Param('id', ParseIntPipe) id: number,
   ) {
     return this.cases.getCase(user, id);
+  }
+
+  @Delete('requests/:id')
+  @HttpCode(204)
+  @Roles(Role.CITIZEN)
+  cancelCase(
+    @CurrentUser() user: LoggedInUser,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.cases.cancelCase(user, id);
   }
 }

@@ -98,4 +98,15 @@ describe('Citizen cases', () => {
       .set(otherCitizen);
     expect(details.status).toBe(403);
   });
+
+  it('TC-10: a citizen can cancel a Submitted case', async () => {
+    const { body } = await submitRequest();
+    const url = `/api/requests/${body.id}`;
+    const server = app.getHttpServer();
+
+    const other = await request(server).delete(url).set(otherCitizen);
+    expect(other.status).toBe(403);
+    expect((await request(server).delete(url).set(citizen)).status).toBe(204);
+    expect((await request(server).get(url).set(citizen)).status).toBe(404);
+  });
 });
