@@ -51,3 +51,5 @@ npm run test:integration
 | `frontend` | Web pages |
 | `database` | How the database is created |
 | `docs` | Project document |
+
+Live site: https://taffouh-frontend.onrender.com
